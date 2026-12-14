@@ -1,4 +1,5 @@
 import {Stack} from 'expo-router';
+import {StatusBar} from 'expo-status-bar';
 import '@/i18n';
 import {t} from 'i18next';
 import {Provider} from 'jotai';
@@ -26,6 +27,7 @@ export default function RootLayout() {
     return (
         <Provider store={store}>
             <PaperProvider theme={theme}>
+                <StatusBar style="dark"/>
                 <Stack>
                     <Stack.Screen
                         name="index"

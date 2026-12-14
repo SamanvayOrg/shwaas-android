@@ -1,5 +1,5 @@
 import React from 'react';
-import {View} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import LanguageSelection from '../components/LanguageSelection';
 import {useNavigation} from "expo-router";
 import {useTranslation} from "react-i18next";
@@ -16,12 +16,12 @@ const LanguageSelectScreen = () => {
     const goHome = () => navigation.navigate('index');
 
     return (
-        <View style={{flex: 1}}>
+        <SafeAreaView edges={['top']} style={{flex: 1}}>
             <LanguageSelection/>
             <BottomButton disabled={!language} onPress={goHome}>
                 {t('confirm')}
             </BottomButton>
-        </View>
+        </SafeAreaView>
     );
 };
 

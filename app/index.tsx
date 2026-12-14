@@ -10,6 +10,7 @@ import {useAtomValue, useSetAtom} from "jotai";
 import {startOverAction} from "@/atoms/form";
 import {disclaimerAcceptedAtom, languageAtom} from '@/atoms/settings';
 import BottomButton from "@/components/common/BottomButton";
+import {SafeAreaView} from "react-native-safe-area-context";
 
 const colors = Colors.light;
 const styles = StyleSheet.create({
@@ -77,7 +78,7 @@ const Home = () => {
     }, [disclaimerAccepted, language]);
 
     return (
-        <View style={{flex: 1}}>
+        <SafeAreaView edges={['top']} style={{flex: 1}}>
             <ScrollView contentContainerStyle={styles.wrapper} style={{flex: 1}}>
                 <View style={{zIndex: 2}}>
                     <Text style={styles.welcomeMessage}>{t('welcome')}</Text>
@@ -104,7 +105,7 @@ const Home = () => {
             <BottomButton icon="arrow-right" onPress={() => { navigation.navigate(nextRoute)}}>
                 {t(label)}
             </BottomButton>
-        </View>
+        </SafeAreaView>
     );
 };
 

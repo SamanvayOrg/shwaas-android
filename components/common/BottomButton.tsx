@@ -1,5 +1,6 @@
-import {StyleSheet} from "react-native";
-import {Button} from "react-native-paper";
+import {StyleSheet, View} from "react-native";
+import {Button, useTheme} from "react-native-paper";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 const styles = StyleSheet.create({
     contentStyle: {width: '100%', height: 70, flexDirection: 'row-reverse'},
@@ -8,12 +9,16 @@ const styles = StyleSheet.create({
 });
 
 export default (props) => {
-    return <Button
-        {...props}
-        style={styles.containerStyle}
-        contentStyle={styles.contentStyle}
-        labelStyle={styles.labelStyle}
-        mode={'contained'}>
-        {props.children}
-    </Button>;
+    const insets = useSafeAreaInsets();
+    const theme = useTheme();
+    return <View style={{paddingBottom: insets.bottom, backgroundColor: theme.colors.primary}}>
+        <Button
+            {...props}
+            style={styles.containerStyle}
+            contentStyle={styles.contentStyle}
+            labelStyle={styles.labelStyle}
+            mode={'contained'}>
+            {props.children}
+        </Button>
+    </View>;
 };

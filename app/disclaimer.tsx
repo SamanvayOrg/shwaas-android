@@ -1,4 +1,5 @@
 import React from 'react';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {Dimensions, ScrollView, StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
 import { router } from 'expo-router';
@@ -26,6 +27,7 @@ export default () => {
     const acceptDisclaimer = useSetAtom(disclaimerAcceptedAtom);
 
     return (
+        <SafeAreaView edges={['top', 'bottom']} style={{flex: 1}}>
         <ScrollView
             showsVerticalScrollIndicator={false}
             style={{flex: 1, margin: 20}}>
@@ -63,5 +65,6 @@ export default () => {
                     </View>
             </View>
         </ScrollView>
+        </SafeAreaView>
     );
 };

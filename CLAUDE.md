@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Node version is pinned in `.nvmrc` (v20.15.0).
+Node version is pinned in `.nvmrc` (24.4.1; Expo SDK 58 needs Node 22.13+ or 24.3+).
 
 ```bash
 npx expo start                 # Start dev server
@@ -14,6 +14,7 @@ npm run lint                   # expo lint
 npm test -- --watchAll=false   # Run Jest once (npm test alone runs in watch mode)
 npm test -- --watchAll=false domain/questionModel.test.ts   # Run a single test file
 npm test -- --watchAll=false -t "test name"                 # Run tests matching a name
+maestro test .maestro          # End-to-end flows against an installed release build (see .maestro/README.md)
 ```
 
 EAS builds (profiles in `eas.json`):
@@ -25,7 +26,7 @@ eas build --profile production --platform android
 
 ## Architecture
 
-**Shwaas** is a React Native / Expo (SDK 53, RN 0.79) app that lets semiliterate field workers screen a patient for pneumonia risk (expanding to other ailments). The worker answers a sequence of questions and gets a recommendation: not useful, admit to hospital, refer to district hospital, refer to doctor, or manage at home.
+**Shwaas** is a React Native / Expo (SDK 58, RN 0.88) app that lets semiliterate field workers screen a patient for pneumonia risk (expanding to other ailments). The worker answers a sequence of questions and gets a recommendation: not useful, admit to hospital, refer to district hospital, refer to doctor, or manage at home.
 
 Libraries: Expo Router (file-based routing in `app/`, Stack navigator in `app/_layout.tsx`), Jotai for state, React Native Paper v5 for UI, i18next/react-i18next for translations, lodash.
 

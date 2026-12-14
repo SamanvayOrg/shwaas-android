@@ -1,11 +1,12 @@
 import React from 'react';
 import {Button, withTheme} from 'react-native-paper';
 import {View, StyleSheet} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {t} from 'i18next';
 
 const styles = StyleSheet.create({
     wrapper: {
-        height: 70,
+        minHeight: 70,
         flexDirection: 'row',
         alignItems: 'center',
     },
@@ -37,9 +38,10 @@ const Navigator = ({
                        firstPage,
                        lastPage,
                    }) => {
+    const insets = useSafeAreaInsets();
     return (
         <View
-            style={[styles.wrapper, {backgroundColor: theme.colors.primary}]}>
+            style={[styles.wrapper, {backgroundColor: theme.colors.primary, paddingBottom: insets.bottom}]}>
             {!firstPage && (
                 <Button
                     textColor={'white'}
