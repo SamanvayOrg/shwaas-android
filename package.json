@@ -54,5 +54,10 @@
     "react-test-renderer": "19.3.0",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "glob": "^14.0.9",
+    "test-exclude": "^7.0.2",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.13"
+  }
 }
