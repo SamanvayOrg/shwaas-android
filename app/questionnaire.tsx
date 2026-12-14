@@ -8,7 +8,7 @@ import {
 } from '@/domain/questionModel';
 import Question from '../components/questions/Question';
 import BaseScreen from '../components/common/BaseScreen';
-import {BackHandler, View} from 'react-native';
+import {BackHandler, KeyboardAvoidingView} from 'react-native';
 import PrevNextNavigator from '../components/PrevNextNavigator';
 import Breadcrumb from '../components/Breadcrumb';
 import RecommendationType from '../domain/recommendations/recommendationType';
@@ -24,6 +24,8 @@ import {
 } from "@/atoms/form";
 import {recommendationsAtom} from '@/atoms/recommendations';
 import {useFocusEffect, useNavigation} from "expo-router";
+import {useHeaderHeight} from "expo-router/react-navigation";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 const Questionnaire = () => {
     useFocusEffect(
@@ -51,6 +53,8 @@ const Questionnaire = () => {
     const goToChosenQuestion = useSetAtom(goToChosenQuestionAction);
     const navigation = useNavigation();
     const setRecommendations = useSetAtom(recommendationsAtom);
+    const headerHeight = useHeaderHeight();
+    const insets = useSafeAreaInsets();
 
     const goToNextQuestionIfNecessary = (question, value) => {
         const recommendation = getRecommendation(form, question, value);
@@ -94,7 +98,12 @@ const Questionnaire = () => {
     };
 
     return (
-        <View style={{flex: 1, backgroundColor: '#fafafa'}}>
+        // The offset adds the header height, because the view's position is measured below the header.
+        // It subtracts the bottom inset, so the navigator's gesture-bar padding goes behind the keyboard.
+        <KeyboardAvoidingView
+            behavior="padding"
+            keyboardVerticalOffset={headerHeight - insets.bottom}
+            style={{flex: 1, backgroundColor: '#fafafa'}}>
             <Breadcrumb
                 form={form}
                 currentIndex={indexOfQuestion(form, question)}
@@ -114,7 +123,7 @@ const Questionnaire = () => {
                 firstPage={!previousQuestion(form, currentQuestionKey)}
                 lastPage={false}
             />
-        </View>
+        </KeyboardAvoidingView>
     );
 };
 
