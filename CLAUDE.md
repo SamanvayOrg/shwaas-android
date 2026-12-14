@@ -4,17 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
+Node version is pinned in `.nvmrc` (v20.15.0).
+
 ```bash
-npx expo start          # Start dev server
-npx expo start --android  # Start and open on Android
-npm run android         # Run on Android device/emulator
-npm run ios             # Run on iOS simulator
-npm run lint            # Lint with expo lint
-npm test                # Run Jest tests (watch mode)
-npm test -- --watchAll=false  # Run tests once (CI mode)
+npx expo start                 # Start dev server
+npm run android                # expo run:android (native build on device/emulator)
+npm run ios                    # expo run:ios
+npm run lint                   # expo lint
+npm test -- --watchAll=false   # Run Jest once (npm test alone runs in watch mode)
+npm test -- --watchAll=false domain/questionModel.test.ts   # Run a single test file
+npm test -- --watchAll=false -t "test name"                 # Run tests matching a name
 ```
 
-**EAS builds:**
+EAS builds (profiles in `eas.json`):
 ```bash
 eas build --profile development --platform android
 eas build --profile preview --platform android
@@ -23,39 +25,40 @@ eas build --profile production --platform android
 
 ## Architecture
 
-**Shwaas** is a React Native / Expo health screening app for semiliterate field workers to assess pneumonia (and expanding to other ailments) risk. Workers answer questions about a patient and receive a recommendation (e.g., admit to hospital, refer, manage at home).
+**Shwaas** is a React Native / Expo (SDK 53, RN 0.79) app that lets semiliterate field workers screen a patient for pneumonia risk (expanding to other ailments). The worker answers a sequence of questions and gets a recommendation: not useful, admit to hospital, refer to district hospital, refer to doctor, or manage at home.
 
-### Key Libraries
-- **Expo Router** (~3.5.24): File-based routing under `app/`
-- **Jotai** (2.10.1): Atom-based global state; some atoms persist to AsyncStorage
-- **React Native Paper** (5.12.5): Material Design UI components
-- **i18next** + **react-i18next**: 8 languages (en, hi_IN, kn_IN, te_IN, bn_IN, ta_IN, mr, ml)
+Libraries: Expo Router (file-based routing in `app/`, Stack navigator in `app/_layout.tsx`), Jotai for state, React Native Paper v5 for UI, i18next/react-i18next for translations, lodash.
 
-### Navigation Flow
-`app/index.tsx` → language selection → disclaimer → `app/questionnaire.tsx` → `app/recommendations.tsx`
+### Screen flow
+`app/index.tsx` is the hub: its bottom button routes to the first unfinished step based on persisted settings (`language.tsx`, which returns to index, then `disclaimer.tsx`, then `questionnaire.tsx`). The questionnaire ends at `recommendations.tsx`. `components/Menu.tsx` links to language and `about.tsx`.
 
-Screens are a Stack navigator defined in `app/_layout.tsx`.
+### Question model (`domain/`)
+Each question is a module under `domain/questions/{common,adult,child}/` exporting a `Question` (`domain/Question.ts`):
+- `key`/`label`: the answer key in the form and the i18n key for the question text
+- `type`: one of the types in `domain/questionTypes/QuestionType.ts` (boolean, numeric, singleChoice, multichoice, age, breathCount, timer, information)
+- `show(form)`: whether the question is visible given current answers (branching)
+- `output(form)`: returns `{weight, message}`, where weight is `green | yellow | red | black` (`domain/questions/utils.ts` has helpers such as `alwaysShow`, `alwaysGreen`, `redIfTrue`)
+- optional `optionImages` / `commonImage`
 
-### State Management (`atoms/`)
-- `atoms/form.ts`: Active form state — current question key, all answers, navigation actions (`nextQuestionAction`, `setValueAction`)
-- `atoms/settings.ts`: Persisted user settings — language preference, disclaimer acceptance
-- `atoms/recommendations.ts`: Computed recommendations displayed at end of flow
+Question order comes from the arrays in `commonQuestions.ts`, `adultQuestions.ts` and `childQuestions.ts`. To add a question, create its module and add it to the relevant array, plus translation keys in every locale.
 
-Derived atoms in `form.ts` compute the current question component and visible question list from the raw answer map.
+`domain/questionModel.ts` drives everything:
+- **Adult vs. child**: `age` is stored in **months**. `age > 144` (over 12 years) uses common + adult questions; otherwise common + child questions (`domain/ageTypes.ts` uses the same cutoff).
+- `visibleQuestions(form)` filters the flow by each question's `show`. `removeAnswersNotInQuestionList` drops answers to questions that became hidden after an earlier answer changed.
+- `getRecommendation`: any black output → NotUseful; any red → AdmitInHospital; otherwise count yellows (excluding blood-sugar questions fbs/pp2bs/rbs/hba1c, plus certain comorbidities): 0 → ManageAtHome, ≤3 → ReferToDoctor, >3 → ReferToDistrictHospital. Recommendation types are age-specific (`domain/recommendations/`).
+- `domain/validation.ts` runs at module load and logs `console.error` for questions missing key/label/show/output or with duplicate keys.
 
-### Domain Logic (`domain/`)
-- `domain/questionModel.ts`: Core logic — filters which questions are visible given current answers, handles branching, computes the final recommendation
-- Questions are split into three groups: `domain/questions/adult/`, `domain/questions/child/`, and `domain/questions/common/`. The adult vs. child path is determined by the age answer (≤ 12 months → child questions)
-- `domain/questionTypes/`: TypeScript interfaces for each question type (Boolean, Numeric, Age, Select, BreathCounter, Timer, Information)
-- `domain/recommendations/`: Recommendation types and weight logic (red/yellow/black flags, comorbidities, glucose readings)
+### State (`atoms/`)
+- `atoms/form.ts`: `formAtom` (answer map) and `currentQuestionKeyAtom`, plus write-only action atoms (`setValueAction`, `goToNextQuestionAction`, `goToPreviousQuestionAction`, `goToChosenQuestionAction`, `startOverAction`) that call into `questionModel`.
+- `atoms/settings.ts`: language and disclaimer acceptance, persisted via `atomWithStorage` + AsyncStorage. `components/LanguageSelection.tsx` sets the atom and calls `i18n.changeLanguage()`.
+- `atoms/recommendations.ts`: plain atom that `app/questionnaire.tsx` sets (from `getRecommendation`) when the last question is answered, and `app/recommendations.tsx` reads.
+- `atoms/atomStore.ts`: shared Jotai store.
 
-### Question Components (`components/questions/`)
-Each question type has a dedicated React component that receives the question definition and dispatches a Jotai action when answered.
+### UI
+`components/questions/Question.tsx` dispatches to a per-type component (`BooleanQuestion`, `NumericQuestion`, etc.) built on `QuestionBase`. Shared layout pieces are in `components/common/`.
 
-### i18n (`i18n/`)
-- Initialized in `i18n/index.ts` at app startup
-- Translation JSON files live in `i18n/locales/<lang>/translation.json`
-- Language is stored as a persisted Jotai atom in `atoms/settings.ts`; changing it calls `i18n.changeLanguage()`
+### i18n
+Initialized in `i18n/index.ts`. Translations are `i18n/locales/<locale>/translation.json` for `en, hi_IN, kn_IN, te_IN, bn_In, ta_IN, mr, ml` (note Bengali is `bn_In`). Question labels, option values and output messages are translation keys, so new keys must be added to every locale.
 
-### Path Alias
-`@/*` maps to the repo root (configured in `tsconfig.json`). Use this for all internal imports.
+### Path alias
+`@/*` maps to the repo root (`tsconfig.json`).
