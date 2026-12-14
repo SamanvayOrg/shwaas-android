@@ -31,6 +31,7 @@ export default ({number, question, onAnswered = () => {}, value}) => {
       <TextInput
         mode={'outlined'}
         keyboardType={'number-pad'}
+        testID={'age-years'}
         label={t('years')}
         placeholder={t('years')}
         value={toString(getYears(value))}
@@ -40,6 +41,7 @@ export default ({number, question, onAnswered = () => {}, value}) => {
       <TextInput
         mode={'outlined'}
         keyboardType={'number-pad'}
+        testID={'age-months'}
         label={t('months')}
         placeholder={t('months')}
         value={toString(getMonths(value))}

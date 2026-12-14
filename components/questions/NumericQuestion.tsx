@@ -19,6 +19,7 @@ export default ({number, question, onAnswered = () => {}, value}) => {
       <TextInput
         mode={'outlined'}
         keyboardType={'number-pad'}
+        testID={'numeric-input'}
         label=""
         placeholder={t(question.unit)}
         value={value ? value.toString() : undefined}

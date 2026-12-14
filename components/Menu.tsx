@@ -33,6 +33,7 @@ export default ({onMenuStateChange = noop, onMenuSelected}) => {
     <FAB.Group
       open={open}
       icon={'menu'}
+      testID={'menu'}
       style={styles.fab}
       actions={[
         {
@@ -55,6 +56,7 @@ export default ({onMenuStateChange = noop, onMenuSelected}) => {
         },
         {
           icon: 'translate',
+          testID: 'menu-language',
           label: t('language'),
           onPress: () => {
             onMenuStateToggled();
