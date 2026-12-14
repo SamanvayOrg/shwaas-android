@@ -1,0 +1,23 @@
+# Adult with no cough, fever, loss of taste/smell or other symptoms -> Not useful.
+appId: com.pneumoniaapp
+name: Adult, no symptoms, not useful
+tags: [questionnaire]
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/accept-disclaimer-and-start.yaml
+- runFlow:
+    file: subflows/enter-age.yaml
+    env:
+      YEARS: "45"
+      MONTHS: "6"
+- assertVisible: "Does the person have cough in the past 14 days.*"
+- tapOn: "No"
+- assertVisible: "Does the person have fever now or in the past 14 days.*"
+- tapOn: "No"
+- assertVisible: "Does the person have loss of taste or loss of smell now or in last 14 days.*"
+- tapOn: "No"
+- assertVisible: "Does the person have 3 or more symptoms from list below in past 14 days.*"
+- tapOn: "No"
+- assertVisible: "NOT USEFUL"
+- takeScreenshot: adult-not-useful

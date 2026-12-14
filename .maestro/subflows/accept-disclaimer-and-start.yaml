@@ -1,0 +1,11 @@
+# From the home screen on a fresh install: read and accept the disclaimer,
+# then start the questionnaire. Ends on question 1 (Age).
+appId: com.pneumoniaapp
+---
+- assertVisible: "Welcome to"
+- tapOn: "Read disclaimer and terms"
+- scrollUntilVisible:
+    element: "Agree & Accept"
+- tapOn: "Agree & Accept"
+- tapOn: "Get Started"
+- assertVisible: "Age.*"

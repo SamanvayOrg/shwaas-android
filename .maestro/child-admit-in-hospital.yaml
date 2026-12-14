@@ -1,0 +1,27 @@
+# Child (6 months) with cough and difficulty breathing -> child Admit in hospital.
+appId: com.pneumoniaapp
+name: Child, difficulty breathing, admit in hospital
+tags: [questionnaire]
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/accept-disclaimer-and-start.yaml
+- runFlow:
+    file: subflows/enter-age.yaml
+    env:
+      YEARS: "0"
+      MONTHS: "6"
+- assertVisible: "Sex.*"
+- tapOn: "Male"
+- assertVisible: "Does the baby/child have cough, running nose now or in the past 14 days.*"
+- tapOn: "Yes"
+- tapOn:
+    id: "numeric-input"
+- inputText: "2"
+- hideKeyboard
+- tapOn: "Next"
+- assertVisible: "Does the baby/child has breathlessness/Difficulty in breathing.*"
+- tapOn: "Yes"
+- assertVisible: "NOT SAFE"
+- assertVisible: "Refer for starting oxygen.*"
+- takeScreenshot: child-admit-in-hospital

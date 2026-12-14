@@ -1,0 +1,21 @@
+# Fresh install: switch to Hindi from the menu and accept the disclaimer.
+# Run before installing a new build over this one, then run settings-persist-hindi.yaml.
+appId: com.pneumoniaapp
+name: Settings, choose Hindi and accept disclaimer
+tags: [upgrade]
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Welcome to"
+- tapOn:
+    id: "menu"
+- tapOn:
+    id: "menu-language"
+- tapOn: "हिंदी"
+- tapOn: "पक्का करें"
+- tapOn: "अस्वीकारण और शर्ते पढ़ें।"
+- scrollUntilVisible:
+    element: "सहमत और स्वीकार करते हैं"
+- tapOn: "सहमत और स्वीकार करते हैं"
+- assertVisible: "शुरू करें"
+- stopApp

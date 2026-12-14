@@ -1,0 +1,11 @@
+# On the Age question: enter ${YEARS} years and ${MONTHS} months, then Next.
+appId: com.pneumoniaapp
+---
+- tapOn:
+    id: "age-years"
+- inputText: ${YEARS}
+- tapOn:
+    id: "age-months"
+- inputText: ${MONTHS}
+- hideKeyboard
+- tapOn: "Next"

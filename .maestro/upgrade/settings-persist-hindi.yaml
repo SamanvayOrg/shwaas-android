@@ -1,0 +1,10 @@
+# Relaunch without clearing data: Hindi and the accepted disclaimer must be remembered.
+appId: com.pneumoniaapp
+name: Settings, Hindi and disclaimer persist across restart
+tags: [upgrade]
+---
+- launchApp:
+    clearState: false
+- assertVisible: "श्वास"
+- assertVisible: "शुरू करें"
+- takeScreenshot: settings-persist-hindi

@@ -1,0 +1,32 @@
+# Adult with cough and difficulty breathing -> red flag -> Admit in hospital.
+# Also checks Previous and Start over.
+appId: com.pneumoniaapp
+name: Adult, difficulty breathing, admit in hospital
+tags: [questionnaire]
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/accept-disclaimer-and-start.yaml
+- runFlow:
+    file: subflows/enter-age.yaml
+    env:
+      YEARS: "30"
+      MONTHS: "0"
+- assertVisible: "Does the person have cough in the past 14 days.*"
+- tapOn: "Yes"
+- assertVisible: "How many days ago did the first symptoms start.*"
+- tapOn: "Previous"
+- assertVisible: "Does the person have cough in the past 14 days.*"
+- tapOn: "Yes"
+- tapOn:
+    id: "numeric-input"
+- inputText: "3"
+- hideKeyboard
+- tapOn: "Next"
+- assertVisible: "Does the person have breathlessness/Difficulty in breathing.*"
+- tapOn: "Yes"
+- assertVisible: "NOT SAFE"
+- assertVisible: "Admit in a hospital for oxygen, detailed management."
+- takeScreenshot: adult-admit-in-hospital
+- tapOn: "Start over"
+- assertVisible: "Get Started"

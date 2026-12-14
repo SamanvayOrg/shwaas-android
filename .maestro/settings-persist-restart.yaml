@@ -1,0 +1,7 @@
+# Choose Hindi and accept the disclaimer, restart the app, and check both are remembered.
+appId: com.pneumoniaapp
+name: Settings persist across restart
+tags: [settings]
+---
+- runFlow: upgrade/settings-set-hindi.yaml
+- runFlow: upgrade/settings-persist-hindi.yaml
