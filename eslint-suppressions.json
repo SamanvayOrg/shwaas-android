@@ -1,0 +1,15 @@
+{
+  "app/index.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "app/questionnaire.tsx": {
+    "react-hooks/immutability": {
+      "count": 3
+    },
+    "react-hooks/rules-of-hooks": {
+      "count": 1
+    }
+  }
+}

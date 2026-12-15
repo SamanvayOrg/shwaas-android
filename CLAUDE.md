@@ -10,7 +10,9 @@ Node version is pinned in `.nvmrc` (24.4.1; Expo SDK 58 needs Node 22.13+ or 24.
 npx expo start                 # Start dev server
 npm run android                # expo run:android (native build on device/emulator)
 npm run ios                    # expo run:ios
-npm run lint                   # expo lint
+npm run check                  # Typecheck, lint and tests, as run by CI on every PR
+npm run typecheck              # tsc, compared with typecheck-baseline.json
+npm run lint                   # eslint on the whole repo, including the layering rules in eslint.config.js
 npm test -- --watchAll=false   # Run Jest once (npm test alone runs in watch mode)
 npm test -- --watchAll=false domain/questionModel.test.ts   # Run a single test file
 npm test -- --watchAll=false -t "test name"                 # Run tests matching a name
@@ -47,7 +49,7 @@ Question order comes from the arrays in `commonQuestions.ts`, `adultQuestions.ts
 - **Adult vs. child**: `age` is stored in **months**. `age > 144` (over 12 years) uses common + adult questions; otherwise common + child questions (`domain/ageTypes.ts` uses the same cutoff).
 - `visibleQuestions(form)` filters the flow by each question's `show`. `removeAnswersNotInQuestionList` drops answers to questions that became hidden after an earlier answer changed.
 - `getRecommendation`: any black output → NotUseful; any red → AdmitInHospital; otherwise count yellows (excluding blood-sugar questions fbs/pp2bs/rbs/hba1c, plus certain comorbidities): 0 → ManageAtHome, ≤3 → ReferToDoctor, >3 → ReferToDistrictHospital. Recommendation types are age-specific (`domain/recommendations/`).
-- `domain/validation.ts` runs at module load and logs `console.error` for questions missing key/label/show/output or with duplicate keys.
+- `domain/validation.ts` checks that questions are well formed (key, label, type, options, show, output, unique keys). It logs `console.error` at module load, and `domain/questionRules.test.ts` fails on the same problems. That test also checks that every question can be reached, outputs a valid weight and has English text.
 
 ### State (`atoms/`)
 - `atoms/form.ts`: `formAtom` (answer map) and `currentQuestionKeyAtom`, plus write-only action atoms (`setValueAction`, `goToNextQuestionAction`, `goToPreviousQuestionAction`, `goToChosenQuestionAction`, `startOverAction`) that call into `questionModel`.
@@ -60,6 +62,20 @@ Question order comes from the arrays in `commonQuestions.ts`, `adultQuestions.ts
 
 ### i18n
 Initialized in `i18n/index.ts`. Translations are `i18n/locales/<locale>/translation.json` for `en, hi_IN, kn_IN, te_IN, bn_In, ta_IN, mr, ml` (note Bengali is `bn_In`). Question labels, option values and output messages are translation keys, so new keys must be added to every locale.
+
+### Layering
+Enforced by `eslint.config.js`:
+- `domain/` imports no UI or state library and no other layer. It may use `i18next` and `constants/`.
+- `atoms/` imports `domain/` only.
+- `components/` and `hooks/` do not import from `app/`, and may import only `visibleQuestions` from `domain/questionModel`.
+- Screens and components read `formAtom` and `currentQuestionKeyAtom` with `useAtomValue`, and change them through the action atoms.
+
+### Known problems recorded by the checks
+Existing problems are listed so that CI blocks new ones. These lists should only shrink:
+- `typecheck-baseline.json`: type errors per file. After fixing some, run `npm run typecheck -- --update`.
+- `eslint-suppressions.json`: after fixing some, run `npx eslint . --prune-suppressions`.
+- `i18n/untranslatedKeys.json`: blank text per locale.
+- `KNOWN_*` lists in `domain/questionRules.test.ts`: question bugs. Fixing one can change a patient's recommendation, so it needs clinical review.
 
 ### Path alias
 `@/*` maps to the repo root (`tsconfig.json`).
