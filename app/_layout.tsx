@@ -42,6 +42,10 @@ export default function RootLayout() {
                         options={{headerShown: false}}
                     />
                     <Stack.Screen
+                        name="nutrition"
+                        options={{headerShown: false}}
+                    />
+                    <Stack.Screen
                         name="about"
                         options={{headerShown: true, title: 'About'}}
                     />

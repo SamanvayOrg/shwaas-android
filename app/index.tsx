@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from 'react';
-import {Text} from 'react-native-paper';
+import {Button, Text} from 'react-native-paper';
 import {Dimensions, ScrollView, StyleSheet, View} from 'react-native';
 import Menu, {Menus} from '../components/Menu';
 import {Colors} from '@/constants/Colors';
-import {useNavigation} from 'expo-router';
+import {useNavigation, useRouter} from 'expo-router';
 import {Image} from "expo-image";
 import {useTranslation} from "react-i18next";
 import {useAtomValue, useSetAtom} from "jotai";
@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginTop: 2,
     },
+    nutritionButton: {marginTop: 24, alignSelf: 'center'},
     pushDown: {marginTop: 'auto'},
     buttonStyle: {width: '100%', borderRadius: 0},
     subText: {
@@ -46,6 +47,7 @@ const styles = StyleSheet.create({
 const Home = () => {
     const {t} = useTranslation();
     const navigation = useNavigation();
+    const router = useRouter();
     const {width, height} = Dimensions.get('window');
     const isPortrait = height > width;
     const dimensionOfImage = isPortrait ? width * 0.9 : height * 0.9;
@@ -84,6 +86,13 @@ const Home = () => {
                     <Text style={styles.welcomeMessage}>{t('welcome')}</Text>
                     <Text style={styles.title}>{t('title')}</Text>
                     <Text style={styles.subtitle}>{t('subTitle')}</Text>
+                    <Button
+                        mode="outlined"
+                        icon="food-apple"
+                        style={styles.nutritionButton}
+                        onPress={() => router.push('/nutrition')}>
+                        {t('nutritionCalculator')}
+                    </Button>
                 </View>
                 <Image source={require('@/assets/images/handShow.svg')}
                        style={styles.pushDown}
