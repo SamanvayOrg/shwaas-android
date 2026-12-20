@@ -51,6 +51,9 @@ Question order comes from the arrays in `commonQuestions.ts`, `adultQuestions.ts
 - `getRecommendation`: any black output → NotUseful; any red → AdmitInHospital; otherwise count yellows (excluding blood-sugar questions fbs/pp2bs/rbs/hba1c, plus certain comorbidities): 0 → ManageAtHome, ≤3 → ReferToDoctor, >3 → ReferToDistrictHospital. Recommendation types are age-specific (`domain/recommendations/`).
 - `domain/validation.ts` checks that questions are well formed (key, label, type, options, show, output, unique keys). It logs `console.error` at module load, and `domain/questionRules.test.ts` fails on the same problems. That test also checks that every question can be reached, outputs a valid weight and has English text.
 
+### Nutrition calculator
+`app/nutrition.tsx` shows a self-contained HTML child and adult nutrition calculator (ICMR-NIN Annexure V food groups, calories and protein for all ages) in a `react-native-webview`. The source is `assets/nutrition/nutrition-calculator.html`; `components/nutrition/nutritionHtml.ts` is generated from it by `npm run build:nutrition` and a Jest test fails if they differ. The screen sets `window.EMBEDDED` (skips the page's own welcome screen) and `window.APP_LANG` (English or Hindi, from `languageAtom`), and the page posts `"exit"` when its back button has nothing left to go back to. It is separate from the questionnaire flow and does not use `formAtom`.
+
 ### State (`atoms/`)
 - `atoms/form.ts`: `formAtom` (answer map) and `currentQuestionKeyAtom`, plus write-only action atoms (`setValueAction`, `goToNextQuestionAction`, `goToPreviousQuestionAction`, `goToChosenQuestionAction`, `startOverAction`) that call into `questionModel`.
 - `atoms/settings.ts`: language and disclaimer acceptance, persisted via `atomWithStorage` + AsyncStorage. `components/LanguageSelection.tsx` sets the atom and calls `i18n.changeLanguage()`.
